@@ -51,20 +51,31 @@
       : "已暂停 · 点此展开歌单";
   }
 
+  function closestEl(target, sel) {
+    if (!target) return null;
+    const el = target.nodeType === 1 ? target : target.parentElement;
+    return el && el.closest ? el.closest(sel) : null;
+  }
+
   function loadAndPlayTrack(idx) {
     curTrack = (idx + tracks.length) % tracks.length;
     renderTrackList();
-    audio.src = tracks[curTrack].file;
-    audio.load();
-    const p = audio.play();
-    if (p && p.then) {
-      p.then(() => {
-        isPlaying = true;
-        updatePlayUI();
-      }).catch(() => {
-        isPlaying = false;
-        updatePlayUI();
-      });
+    try {
+      audio.src = tracks[curTrack].file;
+      audio.load();
+      const p = audio.play();
+      if (p && p.then) {
+        p.then(() => {
+          isPlaying = true;
+          updatePlayUI();
+        }).catch(() => {
+          isPlaying = false;
+          updatePlayUI();
+        });
+      }
+    } catch (_) {
+      isPlaying = false;
+      updatePlayUI();
     }
   }
 
@@ -186,6 +197,18 @@
     scrollBar.style.width = `${Math.min(100, Math.max(0, totalPct))}%`;
   }
 
+  const viewportEl = document.getElementById("chapterViewport");
+
+  function setDeckOffset(extraPx) {
+    const h = viewportEl.clientHeight || window.innerHeight;
+    const y = -currentChapter * h + (extraPx || 0);
+    deck.style.transform = `translate3d(0, ${y}px, 0)`;
+  }
+
+  window.addEventListener("resize", () => {
+    if (!tDraggingDeck) setDeckOffset(0);
+  });
+
   function goToChapter(idx) {
     const target = Math.max(0, Math.min(TOTAL_PAGES - 1, idx));
     if (target === currentChapter && !deck.classList.contains("dragging")) {
@@ -202,7 +225,7 @@
     targetPage.scrollTop = 0;
 
     deck.classList.remove("dragging");
-    deck.style.transform = `translate3d(0, -${currentChapter * 100}%, 0)`;
+    setDeckOffset(0);
 
     chapters.forEach((p, i) => p.classList.toggle("active", i === currentChapter));
     railDots.forEach((d, i) => d.classList.toggle("active", i === currentChapter));
@@ -255,7 +278,9 @@
   });
 
   // Cover open button -> start music + enter Chapter 01
-  document.getElementById("openArchiveBtn").addEventListener("click", () => {
+  const openBtn = document.getElementById("openArchiveBtn");
+  openBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     if (!isPlaying) loadAndPlayTrack(0);
     goToChapter(1);
   });
@@ -346,12 +371,11 @@
   let tLockedHoriz = false;
   let tDraggingDeck = false;
   let tLastDeltaY = 0;
-
-  const viewportEl = document.getElementById("chapterViewport");
+  let tStartedOnBtn = false;
 
   viewportEl.addEventListener("touchstart", (e) => {
     if (isOverlayOpen() || isTransitioning || e.touches.length !== 1) return;
-    if (e.target.closest(".bgm-drawer.open")) return;
+    if (closestEl(e.target, ".bgm-drawer.open")) return;
 
     const page = chapters[currentChapter];
     tStartY = e.touches[0].clientY;
@@ -359,6 +383,7 @@
     tLastDeltaY = 0;
     tLockedHoriz = false;
     tDraggingDeck = false;
+    tStartedOnBtn = Boolean(closestEl(e.target, "button, a, .wax-seal-btn, .hm-cell, .hr-col, .polaroid-card, .emo-thumb"));
 
     const atTop = page.scrollTop <= 2;
     const atBottom = page.scrollTop + page.clientHeight >= page.scrollHeight - 4;
@@ -377,25 +402,27 @@
     const dx = e.touches[0].clientX - tStartX;
 
     // If horizontal swipe (e.g. Chapter 4 photo strip, sticker shelf, or heatmap), yield completely!
-    const inHScroll = Boolean(e.target.closest(".polaroid-hstrip, .heatmap-scroll, .sticker-grid"));
+    const inHScroll = Boolean(closestEl(e.target, ".polaroid-hstrip, .heatmap-scroll, .sticker-grid"));
     if (!tDraggingDeck && ((inHScroll && Math.abs(dx) * 1.4 >= Math.abs(dy) && Math.abs(dx) > 6) || (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8))) {
       tLockedHoriz = true;
       return;
     }
     if (tLockedHoriz) return;
 
-    const pullingNext = dy < -10 && (tEdgeDir === 1 || tEdgeDir === 2 || tEdgeDir === 3) && currentChapter < TOTAL_PAGES - 1;
-    const pullingPrev = dy > 10 && (tEdgeDir === -1 || tEdgeDir === 3) && currentChapter > 0;
+    // Never hijack taps on buttons/interactive elements unless dragged deliberately (> 28px)
+    const minPull = tStartedOnBtn ? 28 : 16;
+    const pullingNext = dy < -minPull && (tEdgeDir === 1 || tEdgeDir === 2 || tEdgeDir === 3) && currentChapter < TOTAL_PAGES - 1;
+    const pullingPrev = dy > minPull && (tEdgeDir === -1 || tEdgeDir === 3) && currentChapter > 0;
 
     if (!pullingNext && !pullingPrev) return;
 
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     tDraggingDeck = true;
     tLastDeltaY = dy;
     deck.classList.add("dragging");
 
     const resist = Math.max(-96, Math.min(96, dy * 0.34));
-    deck.style.transform = `translate3d(0, calc(-${currentChapter * 100}% + ${resist}px), 0)`;
+    setDeckOffset(resist);
 
     const dir = dy < 0 ? 1 : -1;
     const targetIdx = currentChapter + dir;
@@ -409,10 +436,12 @@
   function finishTouchDrag() {
     if (!tDraggingDeck) {
       tEdgeDir = 0;
+      tStartedOnBtn = false;
       return;
     }
     tDraggingDeck = false;
     tEdgeDir = 0;
+    tStartedOnBtn = false;
     hidePullIndicator();
 
     if (tLastDeltaY <= -58 && currentChapter < TOTAL_PAGES - 1) {
@@ -421,7 +450,7 @@
       goToChapter(currentChapter - 1);
     } else {
       deck.classList.remove("dragging");
-      deck.style.transform = `translate3d(0, -${currentChapter * 100}%, 0)`;
+      setDeckOffset(0);
     }
   }
   viewportEl.addEventListener("touchend", finishTouchDrag, { passive: true });
