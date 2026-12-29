@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121014" />
+  <title>杨旭 &amp; 刘文喆 · 2026 恋爱年度总结</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scrollBar"></div></div>
+
+  <!-- Top-left Compact Chapter Indicator Pill (hidden on Cover) -->
+  <div class="chapter-hud" id="chapterHud" aria-live="polite">
+    <button class="hud-step-btn" id="hudPrevBtn" title="上一章" aria-label="上一章">‹</button>
+    <span class="hud-label" id="hudLabel">CHAPTER 01 / 06</span>
+    <button class="hud-step-btn" id="hudNextBtn" title="下一章" aria-label="下一章">›</button>
+  </div>
+
+  <!-- Floating 4-Track Vinyl BGM Player -->
+  <div class="bgm-dock" id="bgmDock">
+    <button class="bgm-pill" id="bgmToggleBtn" aria-label="展开或播放背景音乐">
+      <span class="vinyl-disc" id="vinylDisc"><span class="vinyl-label"></span></span>
+      <span class="bgm-meta">
+        <span class="bgm-title" id="bgmCurTitle">暗号 · 周杰伦</span>
+        <span class="bgm-sub" id="bgmCurStatus">点击启封开启音乐</span>
+      </span>
+    </button>
+    <div class="bgm-drawer" id="bgmDrawer" aria-hidden="true">
+      <div class="bgm-drawer-head">
+        <span class="bgm-drawer-label">2026 专属循环歌单 · 4首</span>
+        <button class="bgm-close-btn" id="bgmDrawerClose" aria-label="收起播放器">×</button>
+      </div>
+      <div class="bgm-controls">
+        <button class="ctrl-btn" id="bgmPrev" title="上一首">⏮</button>
+        <button class="ctrl-btn ctrl-play" id="bgmPlayPause" title="播放/暂停">▶</button>
+        <button class="ctrl-btn" id="bgmNext" title="下一首">⏭</button>
+      </div>
+      <div class="bgm-progress-wrap">
+        <span id="bgmTimeCur">0:00</span>
+        <div class="bgm-bar" id="bgmSeekBar"><div class="bgm-bar-fill" id="bgmBarFill"></div></div>
+        <span id="bgmTimeDur">0:00</span>
+      </div>
+      <ul class="bgm-list" id="bgmList"></ul>
+    </div>
+  </div>
+  <audio id="bgmAudio" preload="metadata"></audio>
+
+  <!-- Right-side chapter rail -->
+  <nav class="chapter-rail" id="chapterRail" aria-label="章节导航"></nav>
+
+  <!-- Edge pull feedback toast -->
+  <div class="pull-indicator" id="pullIndicator" aria-hidden="true"></div>
+
+  <!-- ===================== FULL-PAGE CHAPTER DECK ===================== -->
+  <div class="chapter-viewport" id="chapterViewport">
+    <div class="chapter-deck" id="chapterDeck">
+
+      <!-- ===================== COVER ===================== -->
+      <header class="chapter-page chapter-cover active" id="chapter-0" data-chapter="0" data-short="封面" data-title="封面 · 启封">
+        <div class="cover-bg">
+          <img src="assets/photos/retouch_2026010117465876.jpg" alt="杨旭和刘文喆合影" />
+          <div class="cover-scrim"></div>
+        </div>
+        <div class="cover-inner">
+          <h1 class="cover-title">
+            杨旭 &amp; 刘文喆<br />
+            <em>2026 恋爱年度总结</em>
+          </h1>
+          <button class="wax-seal-btn" id="openArchiveBtn">
+            <span class="wax-ring"></span>
+            <span class="wax-core">启封</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===================== CHAPTER 01: TIME TOGETHER ===================== -->
+      <section class="chapter-page chapter-overview" id="chapter-1" data-chapter="1" data-short="CHAPTER 01" data-title="Chapter 01 · 花在彼此的时间">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 01</span>
+            <h2 class="chapter-title">2026，我们在彼此身上花了多少<em>时间</em>？</h2>
+            <p class="chapter-lead">年度全勤！365天持续每天聊天，从不曾间断的早安、晚安与屏幕相见。</p>
+          </div>
+
+          <div class="kpi-grid reveal">
+            <div class="kpi-card kpi-hero">
+              <div class="kpi-tag">年度全勤！</div>
+              <div class="kpi-value"><span class="countup" data-target="365">0</span><small>天</small></div>
+              <div class="kpi-desc">365 天持续每天聊天 · 零断签陪伴</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-tag">微信聊天</div>
+              <div class="kpi-value"><span class="countup" data-target="70970">0</span><small>条</small></div>
+              <div class="kpi-desc">共 <strong>392,968</strong> 字，抵得上三部完整长篇小说</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-tag">视频通话</div>
+              <div class="kpi-value"><span class="countup" data-target="143.4" data-dec="1">0</span><small>小时</small></div>
+              <div class="kpi-desc">视频 <strong>323</strong> 次，相当于 <strong>6 天 6 夜</strong></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-tag">最长单次视频通话</div>
+              <div class="kpi-value kpi-value-sm">2小时58分26秒</div>
+              <div class="kpi-desc">12月8日 23:31 · 跨越深夜的长谈</div>
+            </div>
+          </div>
+
+          <!-- Busiest Day Highlight: 2026.03.04 (529 msgs) -->
+          <div class="glass-panel busiest-panel reveal">
+            <div class="panel-head">
+              <div>
+                <span class="busiest-badge">🔥 全年最热闹的一天 · 2026.3.4</span>
+                <h3>一口气聊了 <em>529</em> 条</h3>
+              </div>
+            </div>
+            <p class="busiest-summary" id="busiestSummary"></p>
+            <div class="busiest-chat" id="busiestChat"></div>
+          </div>
+
+          <!-- 365-day calendar heatmap -->
+          <div class="glass-panel reveal">
+            <div class="panel-head">
+              <div>
+                <h3>2026 · 365天聊天温度日历</h3>
+                <p class="panel-sub">点按或悬停任意一天，查看那天的消息数与特别标记（颜色最浅的日子，往往是因为我们就在彼此身边）</p>
+              </div>
+              <div class="heat-legend">
+                <span>少</span>
+                <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
+                <span>多</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll">
+              <div class="heatmap-months" id="heatmapMonths"></div>
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+            <div class="heatmap-inspector" id="heatmapInspector">
+              点击上方任意一格，解锁那一天的记忆温度 ✨
+            </div>
+          </div>
+
+          <!-- 24-hour rhythm chart -->
+          <div class="glass-panel reveal">
+            <div class="panel-head">
+              <div>
+                <h3>24小时恋爱生物钟</h3>
+                <p class="panel-sub">早起 05:28 返程互道晚安、午休 12 点干饭讨论、18 点下班最高峰，直到凌晨两点的不舍</p>
+              </div>
+            </div>
+            <div class="hourly-chart" id="hourlyChart"></div>
+            <div class="hourly-tip" id="hourlyTip">悬停或点按柱状图查看每个时段的电波数量</div>
+          </div>
+
+          <button class="chapter-next-cue" data-next="2">
+            <span class="cue-hint">继续上滑 / 滚轮下滑，或点击进入下一章</span>
+            <strong class="cue-target">CHAPTER 02 · 我们说了哪些话 ↓</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CHAPTER 02: WHAT WE SAID ===================== -->
+      <section class="chapter-page chapter-vocab" id="chapter-2" data-chapter="2" data-short="CHAPTER 02" data-title="Chapter 02 · 我们说了哪些话">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 02</span>
+            <h2 class="chapter-title">2026，我们都说了哪些<em>话</em>？</h2>
+            <p class="chapter-lead">近 40 万字的对话里，藏着最默契的口头禅、干饭雷达、和发不完的表情包。</p>
+          </div>
+
+          <!-- 520 Hero Spotlight -->
+          <div class="spotlight-520 reveal">
+            <div class="spot-badge">年度最浪漫的数据巧合</div>
+            <div class="spot-main">
+              <div class="spot-number">520</div>
+              <div class="spot-copy">
+                <h3>这一年，我们说了整整 <em>520 次</em>「爱你」</h3>
+                <p>不多不少，恰好是 520 —— 刘文喆说了 <strong>285</strong> 次，杨旭说了 <strong>235</strong> 次。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Word Cloud + Quote Inspector -->
+          <div class="glass-panel reveal">
+            <div class="panel-head">
+              <div>
+                <h3>高频词云气泡 · 点击查看原话</h3>
+                <p class="panel-sub">点选任意词语，看杨旭与刘文喆谁更爱说它，以及 2026 年的真实聊天切片</p>
+              </div>
+            </div>
+            <div class="word-cloud" id="wordCloud"></div>
+            <div class="word-detail" id="wordDetail"></div>
+          </div>
+
+          <!-- Separate Panels: PK + 干饭雷达 -->
+          <div class="two-col reveal">
+            <div class="glass-panel">
+              <h3>杨旭 vs 刘文喆 · 口头禅默契 PK</h3>
+              <p class="panel-sub">看看这些高频词到底是谁带偏了谁</p>
+              <div class="pk-list" id="pkList"></div>
+            </div>
+
+            <div class="glass-panel">
+              <h3>🍲 干饭雷达 · 美食回忆榜</h3>
+              <p class="panel-sub">全年聊了 <strong>3,666</strong> 次「吃」、<strong>881</strong> 次「饭」、<strong>388</strong> 次「好吃」、<strong>50</strong> 次「爽吃」</p>
+              <div class="food-tags-title" style="margin-top:16px">2026 提及最多的美食 TOP 14</div>
+              <div class="food-tags" id="foodTags"></div>
+            </div>
+          </div>
+
+          <!-- Dedicated Separate Panel: 表情包断层榜 -->
+          <div class="glass-panel reveal">
+            <div class="panel-head">
+              <div>
+                <h3>🎭 表情包断层榜</h3>
+                <p class="panel-sub">既有断层领先的微信小黄脸，也有你们最爱斗图的真实动画表情包</p>
+              </div>
+            </div>
+
+            <div class="sub-block-label">微信 Emoji 表情 TOP 8</div>
+            <div class="wx-emoji-grid" id="wxEmojiGrid"></div>
+
+            <div class="sub-block-label" style="margin-top:26px">最常发送的动画表情包 TOP 10（真实原图）</div>
+            <div class="sticker-grid" id="stickerGrid"></div>
+          </div>
+
+          <button class="chapter-next-cue" data-next="3">
+            <span class="cue-hint">继续上滑 / 滚轮下滑，或点击进入下一章</span>
+            <strong class="cue-target">CHAPTER 03 · 生活旭与工作旭 ↓</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CHAPTER 03: 生活旭 vs 工作旭 CONTRAST ===================== -->
+      <section class="chapter-page chapter-dual" id="chapter-3" data-chapter="3" data-short="CHAPTER 03" data-title="Chapter 03 · 生活旭与工作旭">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 03</span>
+            <h2 class="chapter-title">2026，<em>生活旭</em> 和 <em>工作旭</em> 有多反差？</h2>
+            <p class="chapter-lead">
+              2 月 12 日你亲手给小号起名「工作旭&amp;正经号」，随后启用工作微信——从此白天在组织部雷厉风行，下班一秒变回软乎乎的生活旭。
+            </p>
+          </div>
+
+          <!-- Side-by-side Persona Portraits -->
+          <div class="persona-duo reveal" id="personaDuo"></div>
+
+          <!-- Sharp Same-Day Contrasts -->
+          <div class="contrast-header reveal">
+            <h3>⚡ 极具反差的真实聊天片段</h3>
+            <p>同一天、甚至只隔几分钟——上一秒还在和部长汇报材料，下一秒直接开启撒娇贴贴模式</p>
+          </div>
+          <div class="contrast-list" id="contrastList"></div>
+
+          <button class="chapter-next-cue" data-next="4">
+            <span class="cue-hint">继续上滑 / 滚轮下滑，或点击进入下一章</span>
+            <strong class="cue-target">CHAPTER 04 · 我们去了哪里 ↓</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CHAPTER 04: WHERE WE WENT + HORIZONTAL 79 PHOTOS ===================== -->
+      <section class="chapter-page chapter-map" id="chapter-4" data-chapter="4" data-short="CHAPTER 04" data-title="Chapter 04 · 我们去了哪里">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 04</span>
+            <h2 class="chapter-title">2026，我们都去了<em>哪里</em>？</h2>
+            <p class="chapter-lead">
+              点击地图上的城市光点或下方标签，解锁我们在 6 大目的地的故事与全部 <strong>79 帧</strong>时光照片（横向滑动浏览，点击任意照片可放大并翻转背面看当天微信原话）。
+            </p>
+          </div>
+
+          <div class="map-layout reveal">
+            <div class="map-canvas-panel">
+              <div class="map-svg-wrap" id="chinaMapWrap"></div>
+              <div class="city-pills" id="cityPills"></div>
+            </div>
+            <div class="city-card" id="cityCard"></div>
+          </div>
+
+          <!-- Horizontal-scrolling 79 Photos Filmstrip right inside Chapter 4 -->
+          <div class="integrated-gallery reveal">
+            <div class="ig-head">
+              <div>
+                <h3 id="igTitle">北京 · 珍藏胶片</h3>
+                <div class="ig-count" id="igCount"></div>
+              </div>
+              <div class="ig-actions">
+                <div class="hstrip-nav-group">
+                  <button class="hstrip-btn" id="hstripPrev" aria-label="向左滑动照片">‹</button>
+                  <button class="hstrip-btn" id="hstripNext" aria-label="向右滑动照片">›</button>
+                </div>
+                <button class="filter-pill" id="showAllPhotosBtn">查看全部 79 张</button>
+              </div>
+            </div>
+            <div class="polaroid-hstrip-wrap">
+              <div class="polaroid-hstrip" id="polaroidStrip"></div>
+            </div>
+            <div class="hstrip-tip">← 左右滑动或拖动胶片带浏览，点击任意照片放大并翻转背面 →</div>
+          </div>
+
+          <button class="chapter-next-cue" data-next="5">
+            <span class="cue-hint">继续上滑 / 滚轮下滑，或点击进入下一章</span>
+            <strong class="cue-target">CHAPTER 05 · 流露出的情绪 ↓</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CHAPTER 05: EMOTIONS ===================== -->
+      <section class="chapter-page chapter-emotions" id="chapter-5" data-chapter="5" data-short="CHAPTER 05" data-title="Chapter 05 · 流露出的情绪">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 05</span>
+            <h2 class="chapter-title">2026，我们都流露出了哪些<em>情绪</em>？</h2>
+            <p class="chapter-lead">高甜暴击、爆笑有梗、低谷拥抱、人间烟火——每一种真实的情绪，都因为有你在身边才更珍贵。</p>
+          </div>
+
+          <div class="filter-bar reveal" id="emotionFilters">
+            <button class="filter-pill active" data-cat="all">全部记录</button>
+            <button class="filter-pill" data-cat="sweet">💗 高甜暴击</button>
+            <button class="filter-pill" data-cat="funny">😂 爆笑有梗</button>
+            <button class="filter-pill" data-cat="warm">🫂 低谷与拥抱</button>
+            <button class="filter-pill" data-cat="daily">🍲 人间烟火</button>
+          </div>
+
+          <div class="emotion-grid" id="emotionGrid"></div>
+
+          <button class="chapter-next-cue" data-next="6">
+            <span class="cue-hint">继续上滑 / 滚轮下滑，或点击进入终章</span>
+            <strong class="cue-target">CHAPTER 06 · 致杨旭的一封信 ↓</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================== CHAPTER 06: FINALE (LETTER + POSTER) ===================== -->
+      <section class="chapter-page chapter-finale" id="chapter-6" data-chapter="6" data-short="CHAPTER 06" data-title="Chapter 06 · 致杨旭的一封信">
+        <div class="chapter-container">
+          <div class="chapter-header reveal">
+            <span class="chapter-num">CHAPTER 06</span>
+            <h2 class="chapter-title">写给<em>杨旭</em>的 2026 终章</h2>
+            <p class="chapter-lead">2025.01.01 — 2027.01.01 · 提前祝我们两周年快乐。</p>
+          </div>
+
+          <!-- Reserved space for user's hand-written letter -->
+          <article class="letter-paper reveal" id="letterPaper">
+            <div class="letter-stamp">
+              <span>2ND ANNIVERSARY</span>
+              <strong>2025.01.01 — 2027.01.01</strong>
+            </div>
+            <h2 class="letter-salutation">致杨旭：</h2>
+            <div class="letter-body" id="letterBody">
+              <p class="letter-placeholder">（此处已为你预留亲笔信正文位置——你写好后直接发给我，我会第一时间替你排版放入这里。）</p>
+            </div>
+            <div class="letter-sign">
+              <span>爱你的</span>
+              <strong>刘文喆</strong>
+              <small>2026年12月30日 · 提前祝我们两周年快乐</small>
+            </div>
+          </article>
+
+          <!-- Poster Generator CTA -->
+          <div class="poster-cta reveal">
+            <h3>把我们的 2026 存进相册</h3>
+            <p>一键生成高清竖版电影感年度总结长图</p>
+            <div class="cta-buttons">
+              <button class="btn-primary" id="genPosterBtn">🎞️ 生成 2026 年度总结长图</button>
+              <button class="btn-ghost" id="backTopBtn">↑ 回到封面</button>
+            </div>
+          </div>
+
+          <footer class="site-footer">
+            <p>Made with love by 刘文喆 for us · 2026 Annual Summary</p>
+          </footer>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===================== LIGHTBOX WITH 3D POLAROID FLIP ===================== -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-backdrop" id="lbBackdrop"></div>
+    <div class="lb-stage">
+      <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+      <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+      <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+
+      <div class="lb-card-wrap">
+        <div class="lb-card" id="lbCard">
+          <div class="lb-face lb-front">
+            <div class="lb-img-box"><img id="lbImg" src="" alt="" /></div>
+            <div class="lb-front-meta">
+              <div class="lb-meta-top">
+                <span class="lb-date" id="lbDate"></span>
+                <span class="lb-city" id="lbCity"></span>
+              </div>
+              <p class="lb-caption" id="lbCaption"></p>
+            </div>
+          </div>
+          <div class="lb-face lb-back">
+            <div class="lb-back-head">
+              <span class="lb-back-eyebrow">POLAROID BACKSIDE · 当日微信原声</span>
+              <h4 id="lbBackTitle"></h4>
+              <span class="lb-back-cam" id="lbBackCam"></span>
+            </div>
+            <div class="lb-back-quotes" id="lbBackQuotes"></div>
+            <div class="lb-back-foot">杨旭 &amp; 刘文喆 · 2026 时光底片</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lb-actions">
+        <button class="lb-flip-btn" id="lbFlipBtn">🔄 翻转背面 · 看那天聊了什么</button>
+        <span class="lb-counter" id="lbCounter">1 / 79</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== POSTER PREVIEW MODAL ===================== -->
+  <div class="poster-modal" id="posterModal" aria-hidden="true">
+    <div class="poster-backdrop" id="posterBackdrop"></div>
+    <div class="poster-dialog">
+      <div class="poster-dialog-head">
+        <span>2026 年度总结长图</span>
+        <button class="poster-close" id="posterClose">×</button>
+      </div>
+      <div class="poster-preview-wrap">
+        <img id="posterImg" alt="杨旭和刘文喆2026年度总结长图" />
+      </div>
+      <div class="poster-dialog-foot">
+        <span class="poster-tip">手机端可长按图片保存到相册</span>
+        <a class="btn-primary btn-sm" id="posterDownload" download="2026_杨旭和刘文喆_恋爱年度总结.png">下载高清长图</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/story_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
