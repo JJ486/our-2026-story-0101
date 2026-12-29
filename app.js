@@ -198,16 +198,23 @@
   }
 
   const viewportEl = document.getElementById("chapterViewport");
+  let pageHeight = viewportEl.clientHeight || window.innerHeight;
+
+  function syncViewportHeight() {
+    pageHeight = viewportEl.clientHeight || window.innerHeight;
+    chapters.forEach((p) => { p.style.height = `${pageHeight}px`; });
+    deck.style.height = `${pageHeight * TOTAL_PAGES}px`;
+    if (!tDraggingDeck) setDeckOffset(0);
+  }
 
   function setDeckOffset(extraPx) {
-    const h = viewportEl.clientHeight || window.innerHeight;
+    const h = pageHeight || viewportEl.clientHeight || window.innerHeight;
     const y = -currentChapter * h + (extraPx || 0);
     deck.style.transform = `translate3d(0, ${y}px, 0)`;
   }
 
-  window.addEventListener("resize", () => {
-    if (!tDraggingDeck) setDeckOffset(0);
-  });
+  window.addEventListener("resize", syncViewportHeight);
+  window.addEventListener("orientationchange", () => setTimeout(syncViewportHeight, 150));
 
   function goToChapter(idx) {
     const target = Math.max(0, Math.min(TOTAL_PAGES - 1, idx));
@@ -1142,6 +1149,7 @@
     return escapeHtml(s).replace(/\n/g, "<br />");
   }
 
+  syncViewportHeight();
   initChapter1();
   initChapter2();
   initChapter3();
