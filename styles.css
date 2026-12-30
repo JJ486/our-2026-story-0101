@@ -579,16 +579,7 @@ button:focus, button:focus-visible, a:focus, a:focus-visible,
   padding: 3px 12px; border-radius: 999px; font-weight: 700; margin-bottom: 10px;
 }
 .busiest-panel h3 em { font-style: normal; color: var(--gold-bright); }
-.busiest-summary { margin: 0 0 18px; font-size: 14.5px; color: var(--text-sub); line-height: 1.78; }
-.busiest-chat {
-  padding: 18px;
-  border-radius: var(--radius-md);
-  background: rgba(14, 11, 18, 0.55);
-  border: 1px solid rgba(240, 190, 130, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.busiest-summary { margin: 0; font-size: 14.5px; color: var(--text-sub); line-height: 1.82; }
 
 .heat-legend { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
 .heat-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
@@ -712,7 +703,25 @@ button:focus, button:focus-visible, a:focus, a:focus-visible,
 }
 .wx-emo-rank { font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-align: center; }
 .wx-emo-item.top1 .wx-emo-rank { color: var(--gold-bright); font-weight: 700; }
-.wx-emo-icon { font-size: 1.9rem; line-height: 1; text-align: center; }
+.wx-emo-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.wx-emo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.wx-inline-emo {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.24em;
+  margin: 0 1.5px;
+  object-fit: contain;
+}
 .wx-emo-info { display: flex; flex-direction: column; min-width: 0; }
 .wx-emo-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
 .wx-emo-who { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }

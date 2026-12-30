@@ -474,15 +474,6 @@
   function initChapter1() {
     const bd = DATA.overview.busiestDay;
     document.getElementById("busiestSummary").textContent = bd.summary;
-    document.getElementById("busiestChat").innerHTML = bd.bubbles.map((b) => {
-      const cls = b.w === "刘文喆" ? "lwz" : "yx";
-      return `
-        <div class="bubble-row ${cls}">
-          <span class="bubble-meta">${b.w} · ${b.t}</span>
-          <div class="bubble-msg">${formatBubbleText(b.c)}</div>
-        </div>
-      `;
-    }).join("");
 
     // 365-day Heatmap
     const hmMonths = document.getElementById("heatmapMonths");
@@ -599,7 +590,7 @@
         </div>
         <div class="wd-quotes">
           ${w.quotes.slice(0, 3).map((q) => `
-            <div class="wd-quote"><strong>${q.who}：</strong>${escapeHtml(q.text)}<span>${q.day}</span></div>
+            <div class="wd-quote"><strong>${q.who}：</strong>${formatBubbleText(q.text)}<span>${q.day}</span></div>
           `).join("")}
         </div>
       `;
@@ -636,7 +627,7 @@
     document.getElementById("wxEmojiGrid").innerHTML = DATA.vocab.wxEmojis.slice(0, 8).map((em, i) => `
       <div class="wx-emo-item ${i === 0 ? "top1" : ""}">
         <span class="wx-emo-rank">#${i + 1}</span>
-        <div class="wx-emo-icon">${em.icon}</div>
+        <div class="wx-emo-icon"><img class="wx-emo-img" src="${em.img}" alt="[${escapeHtml(em.name)}]" loading="lazy" /></div>
         <div class="wx-emo-info">
           <div class="wx-emo-name">${em.name}</div>
           <div class="wx-emo-who">杨旭 ${em.yangxu} · 刘文喆 ${em.liuwenzhe}</div>
@@ -800,7 +791,7 @@
         <div class="cc-dates">${f.dates}</div>
         <p class="cc-story">${f.story}</p>
         <div class="cc-quote">
-          “${escapeHtml(f.quote.text)}”
+          “${formatBubbleText(f.quote.text)}”
           <small>— ${f.quote.who} · ${f.quote.day}</small>
         </div>
       `;
@@ -1146,7 +1137,14 @@
   }
 
   function formatBubbleText(s) {
-    return escapeHtml(s).replace(/\n/g, "<br />");
+    const emojiFiles = DATA.wxEmojiFiles || {};
+    return escapeHtml(s)
+      .replace(/\[([^\[\]\s]{1,8})\]/g, (full, name) => {
+        const src = emojiFiles[name];
+        if (!src) return full;
+        return `<img class="wx-inline-emo" src="${src}" alt="[${escapeHtml(name)}]" />`;
+      })
+      .replace(/\n/g, "<br />");
   }
 
   syncViewportHeight();
