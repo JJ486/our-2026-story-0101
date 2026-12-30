@@ -13,6 +13,7 @@
   const tracks = DATA.bgm;
   let curTrack = 0;
   let isPlaying = false;
+  let userPaused = false;
 
   const audio = document.getElementById("bgmAudio");
   const vinylDisc = document.getElementById("vinylDisc");
@@ -48,7 +49,7 @@
     bgmPlayPause.textContent = isPlaying ? "⏸" : "▶";
     bgmCurStatus.textContent = isPlaying
       ? `正在循环 (${curTrack + 1}/${tracks.length})`
-      : "已暂停 · 点此展开歌单";
+      : (userPaused ? "已暂停 · 点此展开歌单" : "点按屏幕开启音乐");
   }
 
   function closestEl(target, sel) {
@@ -57,16 +58,21 @@
     return el && el.closest ? el.closest(sel) : null;
   }
 
-  function loadAndPlayTrack(idx) {
-    curTrack = (idx + tracks.length) % tracks.length;
+  function loadAndPlayTrack(idx, isAuto) {
+    const nextIdx = (idx + tracks.length) % tracks.length;
+    const needSrc = !audio.src || curTrack !== nextIdx || !audio.src.endsWith(tracks[nextIdx].file);
+    curTrack = nextIdx;
     renderTrackList();
     try {
-      audio.src = tracks[curTrack].file;
-      audio.load();
+      if (needSrc) {
+        audio.src = tracks[curTrack].file;
+        audio.load();
+      }
       const p = audio.play();
       if (p && p.then) {
         p.then(() => {
           isPlaying = true;
+          if (!isAuto) userPaused = false;
           updatePlayUI();
         }).catch(() => {
           isPlaying = false;
@@ -79,7 +85,12 @@
     }
   }
 
-  audio.addEventListener("ended", () => loadAndPlayTrack(curTrack + 1));
+  function tryAutoPlay() {
+    if (isPlaying || userPaused) return;
+    loadAndPlayTrack(curTrack, true);
+  }
+
+  audio.addEventListener("ended", () => loadAndPlayTrack(curTrack + 1, false));
   audio.addEventListener("timeupdate", () => {
     if (!audio.duration) return;
     bgmBarFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
@@ -98,19 +109,22 @@
   bgmPlayPause.addEventListener("click", () => {
     if (isPlaying) {
       isPlaying = false;
+      userPaused = true;
       audio.pause();
       updatePlayUI();
     } else if (audio.src) {
-      audio.play().then(() => { isPlaying = true; updatePlayUI(); }).catch(() => loadAndPlayTrack(curTrack));
+      userPaused = false;
+      audio.play().then(() => { isPlaying = true; updatePlayUI(); }).catch(() => loadAndPlayTrack(curTrack, false));
     } else {
-      loadAndPlayTrack(curTrack);
+      userPaused = false;
+      loadAndPlayTrack(curTrack, false);
     }
   });
-  document.getElementById("bgmPrev").addEventListener("click", () => loadAndPlayTrack(curTrack - 1));
-  document.getElementById("bgmNext").addEventListener("click", () => loadAndPlayTrack(curTrack + 1));
+  document.getElementById("bgmPrev").addEventListener("click", () => { userPaused = false; loadAndPlayTrack(curTrack - 1, false); });
+  document.getElementById("bgmNext").addEventListener("click", () => { userPaused = false; loadAndPlayTrack(curTrack + 1, false); });
   bgmList.addEventListener("click", (e) => {
     const li = e.target.closest("li[data-idx]");
-    if (li) loadAndPlayTrack(Number(li.dataset.idx));
+    if (li) { userPaused = false; loadAndPlayTrack(Number(li.dataset.idx), false); }
   });
   document.getElementById("bgmSeekBar").addEventListener("click", (e) => {
     if (!audio.duration) return;
@@ -120,6 +134,25 @@
 
   renderTrackList();
   updatePlayUI();
+
+  // Autoplay immediately on page entry + WeChat WeixinJSBridgeReady + first-touch unlock fallback
+  audio.preload = "auto";
+  tryAutoPlay();
+  document.addEventListener("WeixinJSBridgeReady", tryAutoPlay, false);
+  if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === "function") {
+    try { window.WeixinJSBridge.invoke("getNetworkType", {}, tryAutoPlay); } catch (_) {}
+  }
+  const unlockAutoPlay = () => {
+    tryAutoPlay();
+    if (isPlaying || userPaused) {
+      document.removeEventListener("touchstart", unlockAutoPlay, true);
+      document.removeEventListener("pointerdown", unlockAutoPlay, true);
+      document.removeEventListener("click", unlockAutoPlay, true);
+    }
+  };
+  document.addEventListener("touchstart", unlockAutoPlay, { capture: true, passive: true });
+  document.addEventListener("pointerdown", unlockAutoPlay, { capture: true, passive: true });
+  document.addEventListener("click", unlockAutoPlay, { capture: true, passive: true });
 
   // ---------------- 2. FULL-PAGE CHAPTER DECK NAVIGATION ----------------
   const deck = document.getElementById("chapterDeck");
@@ -284,11 +317,11 @@
     }, { passive: true });
   });
 
-  // Cover open button -> start music + enter Chapter 01
+  // Cover open button -> ensure music plays + enter Chapter 01
   const openBtn = document.getElementById("openArchiveBtn");
   openBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (!isPlaying) loadAndPlayTrack(0);
+    if (!isPlaying && !userPaused) loadAndPlayTrack(curTrack, false);
     goToChapter(1);
   });
 
