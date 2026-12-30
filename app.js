@@ -855,22 +855,6 @@
     });
 
     selectCity("beijing");
-
-    // Render Beijing <-> Nanjing Commute Stats & Timeline
-    const cm = DATA.bjNjCommute;
-    if (cm) {
-      document.getElementById("commuteSubtitle").textContent = cm.subtitle;
-      document.getElementById("commuteFootnote").textContent = cm.footnote;
-      document.getElementById("commuteTimeline").innerHTML = cm.trips.map((tr) => `
-        <div class="commute-item">
-          <div class="commute-item-top">
-            <span class="commute-date">${escapeHtml(tr.date)}</span>
-            <span class="commute-route">${escapeHtml(tr.route)} · ${tr.legs} 程</span>
-          </div>
-          <p class="commute-note">${escapeHtml(tr.note)}</p>
-        </div>
-      `).join("");
-    }
   }
 
   // ---------------- 7. CHAPTER 05: EMOTIONS (100% VERBATIM CHAT RECORDS) ----------------
