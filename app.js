@@ -142,9 +142,9 @@
     "radial-gradient(ellipse 70% 55% at 20% 18%, rgba(240,190,130,0.14), transparent 70%), radial-gradient(ellipse 65% 55% at 85% 78%, rgba(230,126,110,0.12), transparent 72%)",
     "radial-gradient(ellipse 70% 55% at 75% 22%, rgba(240,190,130,0.15), transparent 70%), radial-gradient(ellipse 60% 50% at 15% 80%, rgba(141,162,214,0.11), transparent 72%)",
     "radial-gradient(ellipse 70% 55% at 30% 25%, rgba(230,126,110,0.16), transparent 70%), radial-gradient(ellipse 65% 55% at 80% 75%, rgba(217,122,139,0.13), transparent 72%)",
-    "radial-gradient(ellipse 65% 55% at 20% 30%, rgba(114,182,176,0.14), transparent 70%), radial-gradient(ellipse 65% 55% at 82% 72%, rgba(230,126,110,0.13), transparent 72%)",
     "radial-gradient(ellipse 70% 55% at 50% 20%, rgba(114,182,176,0.15), transparent 70%), radial-gradient(ellipse 65% 55% at 80% 82%, rgba(240,190,130,0.12), transparent 72%)",
     "radial-gradient(ellipse 70% 55% at 75% 25%, rgba(217,122,139,0.15), transparent 70%), radial-gradient(ellipse 60% 55% at 20% 80%, rgba(141,162,214,0.13), transparent 72%)",
+    "radial-gradient(ellipse 65% 55% at 20% 30%, rgba(114,182,176,0.14), transparent 70%), radial-gradient(ellipse 65% 55% at 82% 72%, rgba(230,126,110,0.13), transparent 72%)",
     "radial-gradient(ellipse 75% 60% at 50% 45%, rgba(240,190,130,0.19), transparent 70%), radial-gradient(ellipse 65% 55% at 25% 85%, rgba(230,126,110,0.15), transparent 72%)",
   ];
 
@@ -1095,8 +1095,8 @@
         ctx.fillText("“感谢你和我并肩作战，让平淡的日子充满幸福”", 540, 1685);
 
         ctx.fillStyle = "rgba(246,239,228,0.55)";
-        ctx.font = "23px sans-serif";
-        ctx.fillText("BGM：暗号 · 花束 · 特别的人 · 最后一次亲吻你", 540, 1755);
+        ctx.font = "22px sans-serif";
+        ctx.fillText("BGM：暗号 · 花束 · 特别的人 · 最后一次亲吻你 · Perfect", 540, 1755);
         ctx.fillText("Made with love by 刘文喆 for us · 2026 Annual Summary", 540, 1815);
 
         try {
